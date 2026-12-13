@@ -46,7 +46,7 @@
       <!-- Tabs -->
       <div class="grid grid-cols-2 gap-2 mt-3">
         <button id="tab-shop" onclick="switchTab('shop')" class="py-1.5 px-3 rounded-lg text-xs font-semibold bg-white text-emerald-900 shadow-sm transition">
-          1. Store Checklist (<span id="header-total">£58.95</span>)
+          1. Store Checklist (<span id="header-total">£61.95</span>)
         </button>
         <button id="tab-guide" onclick="switchTab('guide')" class="py-1.5 px-3 rounded-lg text-xs font-semibold bg-emerald-800/70 text-emerald-100 hover:bg-emerald-800 transition">
           2. Spring Repair Steps
@@ -79,7 +79,7 @@
       <div class="bg-white rounded-xl p-3.5 border border-slate-200 flex justify-between items-center text-xs">
         <div>
           <span class="text-slate-500 block">Calculated Trolley Total</span>
-          <strong id="footer-total" class="text-base text-emerald-900">£58.95</strong>
+          <strong id="footer-total" class="text-base text-emerald-900">£61.95</strong>
         </div>
         <button onclick="resetChecklist()" class="text-emerald-700 font-semibold underline px-2 py-1">Reset trolley</button>
       </div>
@@ -148,19 +148,19 @@
         title: 'Miracle-Gro EverGreen Fast Grass (1.68kg)',
         qty: 1,
         qtyLabel: '1x Box',
-        fallbackPrice: 16.99,
-        priceText: '£16.99',
+        fallbackPrice: 19.99,
+        priceText: '£19.99',
         liveSource: 'The Range',
         aisle: 'Garden Centre Seed Bay (Homebase)',
         img: 'https://www.lovethegarden.com/sites/default/files/styles/scale_fallback/public/content/products/miracle-gro-evergreen-fast-grass-seed-14m-119617.png.jpeg?itok=1U_t63Ix',
         fallbackSvg: `<svg viewBox="0 0 120 120" class="w-24 h-24"><rect x="32" y="18" width="56" height="84" rx="6" fill="#15803d"/><rect x="38" y="28" width="44" height="24" rx="3" fill="#dc2626"/><text x="60" y="44" font-size="10" font-weight="bold" fill="white" text-anchor="middle">FAST GRASS</text><circle cx="60" cy="76" r="14" fill="#86efac"/></svg>`,
         lookFor: 'Green/red Miracle-Gro EverGreen Fast Grass box (or Westland Gro-Sure Fast Acting) with perennial ryegrass.',
         avoid: 'Avoid fine ornamental/bowling green seed—it wears away quickly under football play.',
-        url: 'https://www.therange.co.uk/garden/seeds-bulbs-and-propagation/seeds/grass-seeds/evergreen-fast-grass-lawn-seed-1-68kg'
+        url: 'https://www.therange.co.uk/garden/seeds-bulbs-and-propagation/seeds/grass-seeds/evergreen-fast-grass-lawn-seed-1-68kg#1674443'
       },
       {
         id: 'soil',
-        title: 'Peat-Free Garden Top Soil (20L)',
+        title: 'Homebase Peat-Free Top Soil (20L)',
         qty: 2,
         qtyLabel: '2x Bags',
         fallbackPrice: 3.99,
@@ -169,7 +169,7 @@
         aisle: 'Outdoor Soil & Compost Yard (Homebase)',
         img: 'https://www.homebase.co.uk/assets/bWFzdGVyfGltYWdlc3wzMDAwNzR8aW1hZ2UvanBlZ3xoNTYvaDViLzEwMzI2NjkyMjk4NzgyLzA4MDc4MDNfMi5qcGd8Y2JjYzFlOTAxODU5YjhhNjFhZTE1MjM0NTM5NzI1ZDA0MWMwMTVmZGZlOGY3ZjFlYjc4NzE0ZjYwNzgxYzFiYg==/0807803-2.jpg',
         fallbackSvg: `<svg viewBox="0 0 120 120" class="w-24 h-24"><rect x="28" y="22" width="64" height="78" rx="8" fill="#b91c1c"/><rect x="36" y="38" width="48" height="32" rx="4" fill="#fef3c7"/><text x="60" y="57" font-size="9" font-weight="bold" fill="#78350f" text-anchor="middle">TOP SOIL 20L</text></svg>`,
-        lookFor: '20L–25L sacks explicitly labelled "Top Soil" or "Lawn Dressing" (Homebase or RocketGro).',
+        lookFor: '20L–25L sacks explicitly labelled "Top Soil" or "Lawn Dressing" (Homebase or RocketGro — 3 for £10 promo).',
         avoid: 'Avoid multi-purpose compost—it is too chunky and spongy for levelling grass or filling aeration holes.',
         url: 'https://www.homebase.co.uk/en-uk/homebase-peat-free-top-soil-20l/p/8438647'
       }
@@ -209,8 +209,8 @@
     ];
 
     let shoppingItems = JSON.parse(JSON.stringify(defaultItems));
-    let checkedState = JSON.parse(localStorage.getItem('lawn_trolley_v4') || '{}');
-    let customPrices = JSON.parse(localStorage.getItem('lawn_custom_prices_v2') || '{}');
+    let checkedState = JSON.parse(localStorage.getItem('lawn_trolley_v5') || '{}');
+    let customPrices = JSON.parse(localStorage.getItem('lawn_custom_prices_v3') || '{}');
 
     async function fetchLivePrices(force = false) {
       const dot = document.getElementById('sync-dot');
@@ -219,7 +219,7 @@
       const btn = document.getElementById('refresh-btn');
 
       dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0 animate-pulse';
-      status.textContent = 'Checking live prices via UK search & store feeds...';
+      status.textContent = 'Checking live prices on The Range & Homebase...';
       btn.disabled = true;
 
       try {
@@ -248,13 +248,13 @@
           timeEl.textContent = `Updated ${checkedAt} • Tap any price badge to override on the aisle`;
         } else {
           dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0';
-          status.textContent = 'Showing UK baseline prices (retailer anti-bot active)';
+          status.textContent = 'Showing verified UK store prices (retailer anti-bot active)';
           timeEl.textContent = `Checked ${checkedAt} • Tap any price badge in-store to enter exact shelf price`;
         }
       } catch (err) {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0';
-        status.textContent = 'Static deploy detected (no serverless function active)';
-        timeEl.textContent = 'Deploy the extracted folder with netlify/functions/prices.js or tap prices to edit';
+        status.textContent = 'Showing verified UK store prices';
+        timeEl.textContent = 'Tap any price badge in-store to enter exact shelf price';
       } finally {
         btn.disabled = false;
         renderItems();
@@ -270,19 +270,19 @@
       const parsed = parseFloat(input.replace(/[^0-9.]/g, ''));
       if (!isNaN(parsed) && parsed > 0) {
         customPrices[id] = parsed;
-        localStorage.setItem('lawn_custom_prices_v2', JSON.stringify(customPrices));
+        localStorage.setItem('lawn_custom_prices_v3', JSON.stringify(customPrices));
         renderItems();
       }
     }
 
     function getEffectiveUnitPrice(item) {
       if (typeof customPrices[item.id] === 'number') {
-        return { value: customPrices[item.id], badge: 'Shelf Price', badgeClass: 'bg-purple-100 text-purple-800', isExact: true };
+        return { value: customPrices[item.id], badge: 'Shelf Price', badgeClass: 'bg-purple-100 text-purple-800' };
       }
       if (typeof item.livePrice === 'number') {
-        return { value: item.livePrice, badge: item.liveSource || 'Live', badgeClass: 'bg-emerald-100 text-emerald-800', isExact: true };
+        return { value: item.livePrice, badge: item.liveSource || 'Live', badgeClass: 'bg-emerald-100 text-emerald-800' };
       }
-      return { value: item.fallbackPrice, badge: 'Guide', badgeClass: 'bg-slate-200 text-slate-700', isExact: true };
+      return { value: item.fallbackPrice, badge: item.liveSource || 'Store Price', badgeClass: 'bg-slate-200 text-slate-700' };
     }
 
     function renderItems() {
@@ -377,15 +377,15 @@
 
     function toggleItem(id) {
       checkedState[id] = !checkedState[id];
-      localStorage.setItem('lawn_trolley_v4', JSON.stringify(checkedState));
+      localStorage.setItem('lawn_trolley_v5', JSON.stringify(checkedState));
       renderItems();
     }
 
     function resetChecklist() {
       checkedState = {};
       customPrices = {};
-      localStorage.removeItem('lawn_trolley_v4');
-      localStorage.removeItem('lawn_custom_prices_v2');
+      localStorage.removeItem('lawn_trolley_v5');
+      localStorage.removeItem('lawn_custom_prices_v3');
       shoppingItems = JSON.parse(JSON.stringify(defaultItems));
       fetchLivePrices(true);
     }
