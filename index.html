@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lawn Repair Live Price & Shopping Guide — Homebase / The Range</title>
+  <meta name="theme-color" content="#064e3b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Lawn Save — Live Price, Calculator & Spring Guide</title>
+  <link rel="manifest" href="/manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
@@ -30,7 +34,7 @@
       <div class="flex items-center justify-between">
         <div>
           <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300 block">Victoria Retail Park • HA4 0AJ</span>
-          <h1 class="text-lg font-bold leading-tight">Lawn Repair Live Price Tracker</h1>
+          <h1 class="text-lg font-bold leading-tight">Lawn Save — Live Tracker & Guide</h1>
         </div>
         <div class="text-right">
           <div class="text-xs text-emerald-200">Trolley</div>
@@ -49,7 +53,7 @@
           1. Store Checklist (<span id="header-total">£61.95</span>)
         </button>
         <button id="tab-guide" onclick="switchTab('guide')" class="py-1.5 px-3 rounded-lg text-xs font-semibold bg-emerald-800/70 text-emerald-100 hover:bg-emerald-800 transition">
-          2. Spring Repair Steps
+          2. Spring Repair & Weather
         </button>
       </div>
     </div>
@@ -60,12 +64,13 @@
 
     <!-- TAB 1: SHOPPING LIST -->
     <div id="view-shop" class="space-y-4">
-      <!-- Live Sync Status Bar -->
+
+      <!-- Live Sync & Multi-Retailer Bar -->
       <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2 shadow-sm">
         <div class="flex items-center gap-2 min-w-0">
           <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0 animate-pulse"></span>
           <div class="text-xs text-slate-600 truncate">
-            <span id="sync-status" class="font-semibold text-slate-800">Checking live store prices...</span>
+            <span id="sync-status" class="font-semibold text-slate-800">Syncing prices across The Range, Homebase, Screwfix &amp; B&amp;Q...</span>
             <span id="sync-time" class="block text-[10px] text-slate-400"></span>
           </div>
         </div>
@@ -74,24 +79,99 @@
         </button>
       </div>
 
+      <!-- Interactive Lawn Area & Quantity Calculator -->
+      <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+        <button onclick="toggleCalcDrawer()" class="w-full px-3.5 py-3 flex items-center justify-between text-left bg-emerald-50/70 hover:bg-emerald-50 transition">
+          <div class="flex items-center gap-2">
+            <span class="text-base">📐</span>
+            <div>
+              <span class="text-xs font-bold text-emerald-950 block">Lawn Patch &amp; Quantity Calculator</span>
+              <span id="calc-summary-subtitle" class="text-[11px] text-emerald-700">Bare patch: 3.0m × 3.0m (9 m²) • Overseed: 15 m²</span>
+            </div>
+          </div>
+          <span id="calc-chevron" class="text-xs font-bold text-emerald-800">▼</span>
+        </button>
+
+        <div id="calc-drawer" class="hidden p-3.5 border-t border-slate-100 space-y-3 bg-white">
+          <div class="grid grid-cols-3 gap-2.5 text-xs">
+            <div>
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Bare Width (m)</label>
+              <input id="inp-width" type="number" step="0.5" min="0.5" max="20" value="3.0" oninput="recalcQuantities(false)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold text-slate-800" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Bare Length (m)</label>
+              <input id="inp-length" type="number" step="0.5" min="0.5" max="20" value="3.0" oninput="recalcQuantities(false)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold text-slate-800" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Thin Edges (m²)</label>
+              <input id="inp-overseed" type="number" step="1" min="0" max="100" value="15" oninput="recalcQuantities(false)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold text-slate-800" />
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-2.5 text-xs text-slate-700 flex items-center justify-between gap-2 border border-slate-200/70">
+            <div>
+              <div id="calc-recommendation" class="font-semibold text-slate-900">Recommended: 2× 20L Soil Bags &amp; 1× 1.68kg Seed Box</div>
+              <div id="calc-promo-note" class="text-[11px] text-emerald-700 mt-0.5">Tip: 3 bags of Homebase Top Soil qualify for 3 for £10.00!</div>
+            </div>
+            <button onclick="recalcQuantities(true)" class="shrink-0 bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-emerald-800 active:scale-95 transition">
+              Apply to Trolley
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shopping Items List -->
       <div id="items-container" class="space-y-3.5"></div>
 
-      <div class="bg-white rounded-xl p-3.5 border border-slate-200 flex justify-between items-center text-xs">
+      <!-- Add Custom Item Button -->
+      <button onclick="openAddItemModal()" class="w-full py-3 rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/40 text-emerald-800 text-xs font-bold hover:bg-emerald-50 transition flex items-center justify-center gap-1.5">
+        <span>+ Add Custom Item</span>
+        <span class="font-normal text-emerald-600">(e.g. Moss Killer, Bird Netting)</span>
+      </button>
+
+      <!-- Footer Summary -->
+      <div class="bg-white rounded-xl p-3.5 border border-slate-200 flex justify-between items-center text-xs shadow-sm">
         <div>
           <span class="text-slate-500 block">Calculated Trolley Total</span>
-          <strong id="footer-total" class="text-base text-emerald-900">£61.95</strong>
+          <strong id="footer-total" class="text-lg text-emerald-900">£61.95</strong>
+          <span id="promo-applied-badge" class="hidden ml-1.5 text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">3-for-£10 Soil Applied</span>
         </div>
-        <button onclick="resetChecklist()" class="text-emerald-700 font-semibold underline px-2 py-1">Reset trolley</button>
+        <button onclick="resetChecklist()" class="text-emerald-700 font-semibold underline px-2 py-1">Reset all</button>
       </div>
     </div>
 
-    <!-- TAB 2: SPRING REPAIR STEPS -->
-    <div id="view-guide" class="hidden space-y-3.5">
-      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs text-emerald-900">
-        <strong>Timing:</strong> Wait until <strong>late March or April</strong> when UK soil temperatures reach 8–10°C consistently so the ryegrass germinates quickly.
+    <!-- TAB 2: SPRING REPAIR STEPS & WEATHER -->
+    <div id="view-guide" class="hidden space-y-4">
+
+      <!-- Live HA4 Soil & Weather Card -->
+      <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🌡️</span>
+            <div>
+              <h2 class="text-xs font-bold text-slate-900">Ruislip (HA4) Sowing Readiness</h2>
+              <span id="weather-subtitle" class="text-[11px] text-slate-500">Checking live 7-day soil &amp; air temperatures...</span>
+            </div>
+          </div>
+          <span id="sow-badge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Checking...</span>
+        </div>
+        <div id="weather-grid" class="grid grid-cols-3 gap-2 text-center text-xs pt-1"></div>
       </div>
 
-      <div id="steps-container" class="space-y-3"></div>
+      <!-- Sowing Date & Milestone Scheduler -->
+      <div class="bg-emerald-900 text-white rounded-2xl p-3.5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300 block">Spring Execution Log</span>
+            <h2 class="text-sm font-bold">Target / Actual Sowing Date</h2>
+          </div>
+          <input id="sow-date-input" type="date" onchange="updateSowDate(this.value)" class="bg-emerald-950 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-emerald-700" />
+        </div>
+        <div id="milestones-grid" class="grid grid-cols-3 gap-2 text-xs"></div>
+      </div>
+
+      <!-- 5 Visual Repair Steps -->
+      <div id="steps-container" class="space-y-3.5"></div>
     </div>
 
   </main>
@@ -111,107 +191,239 @@
     </div>
   </div>
 
+  <!-- Add Custom Item Modal -->
+  <div id="add-modal" onclick="closeAddItemModal()" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4 backdrop-blur-sm">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Add Custom Garden Item</h3>
+        <button onclick="closeAddItemModal()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Item Name</label>
+          <input id="new-item-title" type="text" placeholder="e.g. Westland Moss Master / Bird Netting" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Unit Price (£)</label>
+            <input id="new-item-price" type="number" step="0.01" placeholder="9.99" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Quantity</label>
+            <input id="new-item-qty" type="number" min="1" max="20" value="1" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Aisle / Note</label>
+          <input id="new-item-aisle" type="text" placeholder="e.g. Lawn Care Aisle (Homebase)" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeAddItemModal()" class="px-3 py-1.5 text-xs font-semibold text-slate-600">Cancel</button>
+        <button onclick="saveCustomItem()" class="px-4 py-1.5 text-xs font-semibold bg-emerald-700 text-white rounded-lg hover:bg-emerald-800">Add to List</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const defaultItems = [
       {
         id: 'aerator',
         title: 'Hardys 5-Tine Hollow Lawn Aerator',
         qty: 1,
-        qtyLabel: '1x Tool',
         fallbackPrice: 19.99,
-        priceText: '£19.99',
         liveSource: 'The Range',
         aisle: 'Garden Tools Aisle (The Range)',
         img: 'https://media.diy.com/is/image/KingfisherDigital/hardys-5-tine-aerator-hollow-prong-soil-corer-improves-lawn-drainage-reduces-compaction-powder-coated-steel-92cm-x-29cm~5055521176463_08c_MP?$MOB_PREV$&$width=600&$height=600',
         fallbackSvg: `<svg viewBox="0 0 120 120" class="w-24 h-24"><rect x="35" y="15" width="50" height="6" rx="3" fill="#1e293b"/><rect x="57" y="15" width="6" height="75" fill="#475569"/><rect x="30" y="86" width="60" height="6" rx="2" fill="#0f766e"/><rect x="34" y="92" width="6" height="18" rx="1" fill="#334155"/><rect x="46" y="92" width="6" height="18" rx="1" fill="#334155"/><rect x="57" y="92" width="6" height="18" rx="1" fill="#334155"/><rect x="68" y="92" width="6" height="18" rx="1" fill="#334155"/><rect x="80" y="92" width="6" height="18" rx="1" fill="#334155"/></svg>`,
         lookFor: 'T-handle frame with a horizontal footplate and 3–5 open hollow metal tubes that eject soil cores.',
         avoid: 'Avoid solid-spike shoes or solid-spike rollers—they push soil sideways and worsen compaction.',
-        url: 'https://www.therange.co.uk/garden/garden-tools-and-gardening-equipment/rakes-hoes-and-cultivators/hardys-hollow-tine-lawn-aerator-5-tine-lawn-corer-for-garden-soil'
+        url: 'https://www.therange.co.uk/garden/garden-tools-and-gardening-equipment/rakes-hoes-and-cultivators/hardys-hollow-tine-lawn-aerator-5-tine-lawn-corer-for-garden-soil',
+        altRetailer: {
+          name: 'Screwfix (Spear & Jackson 5-Prong)',
+          price: 26.95,
+          url: 'https://www.screwfix.com/p/spear-jackson-5-prong-lawn-aerator/673kj'
+        }
       },
       {
         id: 'rake',
         title: 'Wire Spring-Tine Lawn Rake',
         qty: 1,
-        qtyLabel: '1x Tool',
         fallbackPrice: 13.99,
-        priceText: '£13.99',
         liveSource: 'The Range',
         aisle: 'Garden Tools Aisle (The Range)',
         img: 'https://www.harrodhorticultural.com/uploads/images/products/GGT-084_Burgon_Ball_Spring_Tine_Lawn_Rake_1.jpg',
         fallbackSvg: `<svg viewBox="0 0 120 120" class="w-24 h-24"><rect x="57" y="10" width="6" height="55" fill="#92400e"/><path d="M57 62 L25 102 M58 62 L38 104 M59 62 L51 105 M61 62 L69 105 M62 62 L82 104 M63 62 L95 102" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/><line x1="33" y1="88" x2="87" y2="88" stroke="#0f766e" stroke-width="3"/></svg>`,
         lookFor: 'Wide fan-shaped head made of thin, flexible spring-steel wires with a cross-brace.',
         avoid: 'Avoid rigid flat soil rakes or soft plastic leaf rakes—spring steel is needed to scrub out moss and thatch.',
-        url: 'https://www.therange.co.uk/garden-tools/rakes-hoes-and-cultivators/'
+        url: 'https://www.therange.co.uk/garden-tools/rakes-hoes-and-cultivators/',
+        altRetailer: {
+          name: 'Screwfix (Spear & Jackson Deluxe 480mm)',
+          price: 23.99,
+          url: 'https://www.screwfix.com/p/spear-jackson-deluxe-lawn-rake-480mm/51337'
+        }
       },
       {
         id: 'seed',
         title: 'Miracle-Gro EverGreen Fast Grass (1.68kg)',
         qty: 1,
-        qtyLabel: '1x Box',
         fallbackPrice: 19.99,
-        priceText: '£19.99',
         liveSource: 'The Range',
         aisle: 'Garden Centre Seed Bay (Homebase)',
         img: 'https://www.lovethegarden.com/sites/default/files/styles/scale_fallback/public/content/products/miracle-gro-evergreen-fast-grass-seed-14m-119617.png.jpeg?itok=1U_t63Ix',
         fallbackSvg: `<svg viewBox="0 0 120 120" class="w-24 h-24"><rect x="32" y="18" width="56" height="84" rx="6" fill="#15803d"/><rect x="38" y="28" width="44" height="24" rx="3" fill="#dc2626"/><text x="60" y="44" font-size="10" font-weight="bold" fill="white" text-anchor="middle">FAST GRASS</text><circle cx="60" cy="76" r="14" fill="#86efac"/></svg>`,
         lookFor: 'Green/red Miracle-Gro EverGreen Fast Grass box (or Westland Gro-Sure Fast Acting) with perennial ryegrass.',
         avoid: 'Avoid fine ornamental/bowling green seed—it wears away quickly under football play.',
-        url: 'https://www.therange.co.uk/garden/seeds-bulbs-and-propagation/seeds/grass-seeds/evergreen-fast-grass-lawn-seed-1-68kg#1674443'
+        url: 'https://www.therange.co.uk/garden/seeds-bulbs-and-propagation/seeds/grass-seeds/evergreen-fast-grass-lawn-seed-1-68kg#1674443',
+        altRetailer: {
+          name: 'B&Q (Johnsons TuffGrass 1.275kg)',
+          price: 16.50,
+          url: 'https://www.diy.com/search?term=johnsons+tuffgrass+lawn+seed'
+        }
       },
       {
         id: 'soil',
         title: 'Homebase Peat-Free Top Soil (20L)',
         qty: 2,
-        qtyLabel: '2x Bags',
         fallbackPrice: 3.99,
-        priceText: '£3.99 ea',
         liveSource: 'Homebase',
         aisle: 'Outdoor Soil & Compost Yard (Homebase)',
         img: 'https://www.homebase.co.uk/assets/bWFzdGVyfGltYWdlc3wzMDAwNzR8aW1hZ2UvanBlZ3xoNTYvaDViLzEwMzI2NjkyMjk4NzgyLzA4MDc4MDNfMi5qcGd8Y2JjYzFlOTAxODU5YjhhNjFhZTE1MjM0NTM5NzI1ZDA0MWMwMTVmZGZlOGY3ZjFlYjc4NzE0ZjYwNzgxYzFiYg==/0807803-2.jpg',
         fallbackSvg: `<svg viewBox="0 0 120 120" class="w-24 h-24"><rect x="28" y="22" width="64" height="78" rx="8" fill="#b91c1c"/><rect x="36" y="38" width="48" height="32" rx="4" fill="#fef3c7"/><text x="60" y="57" font-size="9" font-weight="bold" fill="#78350f" text-anchor="middle">TOP SOIL 20L</text></svg>`,
         lookFor: '20L–25L sacks explicitly labelled "Top Soil" or "Lawn Dressing" (Homebase or RocketGro — 3 for £10 promo).',
         avoid: 'Avoid multi-purpose compost—it is too chunky and spongy for levelling grass or filling aeration holes.',
-        url: 'https://www.homebase.co.uk/en-uk/homebase-peat-free-top-soil-20l/p/8438647'
+        url: 'https://www.homebase.co.uk/en-uk/homebase-peat-free-top-soil-20l/p/8438647',
+        altRetailer: {
+          name: 'B&Q (Verve Lawn Dressing 25L)',
+          price: 6.50,
+          url: 'https://www.diy.com/search?term=verve+lawn+dressing'
+        }
       }
     ];
 
     const repairSteps = [
       {
+        id: 'step1',
         num: 1,
         time: '15 mins',
         title: 'Mow & Rake Out Dead Thatch',
+        img: 'https://images.immediate.co.uk/production/volatile/sites/10/2018/02/78a57c05-2a1d-4061-bd42-d32d3459af50-c38ea80.jpg?quality=90&resize=940,627',
+        caption: 'Scrubbing out moss and dead thatch with a flexible spring-tine wire rake',
         desc: 'Cut surrounding grass on a medium setting. Scrub the bare centre patch and mossy edges vigorously with your wire spring-tine rake until bare dark soil is exposed.'
       },
       {
+        id: 'step2',
         num: 2,
         time: '20 mins',
         title: 'Hollow-Tine Aerate the Patch',
+        img: 'https://www.colonialnewburgh.com/_next/image?url=%2Fimages%2Fblog%2Flawn-aeration-overseeding%2Fsoil-plugs-closeup.jpg&w=2048&q=75&dpl=dpl_BwxKZP74EiZRjVpREcVQNnY8rZav',
+        caption: 'Ejected cylindrical soil plugs showing relieved compaction and open root channels',
         desc: 'When soil is slightly moist (not waterlogged), step firmly on the aerator footplate every 10–15 cm across the bare patch and goal path. Clear and discard the ejected soil plugs.'
       },
       {
+        id: 'step3',
         num: 3,
         time: '15 mins',
         title: 'Brush In Top Soil to Level',
+        img: 'https://images.immediate.co.uk/production/volatile/sites/10/2023/09/2048x1365-Top-dressing-lawn-SEO-LI2684810-32b581b.jpg',
+        caption: 'Working screened top dressing evenly into the aeration holes and bare hollows',
         desc: 'Spread the Peat-Free Top Soil over the bare area and sweep it into the hollow-tine holes using the back of your rake so the patch sits flush with the surrounding lawn.'
       },
       {
+        id: 'step4',
         num: 4,
         time: '10 mins',
         title: 'Sow Seed & Press Firmly',
+        img: 'https://www.epicgardening.com/wp-content/uploads/2025/08/grass-seed-bare-spots.jpg',
+        caption: 'Scattering coated perennial ryegrass seed evenly across prepared bare soil',
         desc: 'Scatter Fast Grass seed at ~50g/m² across the bare area (and half rate on thin edges). Lightly rake seeds into the top 3–5 mm of soil, then walk over the patch to firm seed-to-soil contact.'
       },
       {
+        id: 'step5',
         num: 5,
         time: '2–3 weeks',
         title: 'Water Gently Until Established',
+        img: 'https://www.familyhandyman.com/wp-content/uploads/2025/03/How-Much-to-Water-New-Grass-Seed_GettyImages-2156168040.jpg',
+        caption: 'Fine mist watering to keep the seedbed moist without washing seeds away',
         desc: 'Mist daily with a fine rose or gentle spray to keep the surface damp (not puddled). Keep football play off until new grass reaches 7–8 cm tall, then trim on your mower’s highest setting.'
       }
     ];
 
-    let shoppingItems = JSON.parse(JSON.stringify(defaultItems));
-    let checkedState = JSON.parse(localStorage.getItem('lawn_trolley_v5') || '{}');
-    let customPrices = JSON.parse(localStorage.getItem('lawn_custom_prices_v3') || '{}');
+    let customItemsList = JSON.parse(localStorage.getItem('lawn_custom_items_v1') || '[]');
+    let itemQuantities = JSON.parse(localStorage.getItem('lawn_quantities_v1') || '{}');
+    let checkedState = JSON.parse(localStorage.getItem('lawn_trolley_v6') || '{}');
+    let stepCheckedState = JSON.parse(localStorage.getItem('lawn_steps_v1') || '{}');
+    let customPrices = JSON.parse(localStorage.getItem('lawn_custom_prices_v4') || '{}');
+    let liveFeedData = {};
 
+    function getAllItems() {
+      const base = defaultItems.map(item => ({
+        ...item,
+        qty: itemQuantities[item.id] ?? item.qty,
+        livePrice: liveFeedData[item.id]?.price,
+        liveSource: liveFeedData[item.id]?.source || item.liveSource,
+        altLivePrice: liveFeedData[item.id]?.altPrice
+      }));
+      const customs = customItemsList.map(c => ({
+        ...c,
+        qty: itemQuantities[c.id] ?? c.qty,
+        isCustom: true
+      }));
+      return [...base, ...customs];
+    }
+
+    // --- CALCULATOR LOGIC ---
+    function toggleCalcDrawer() {
+      const drawer = document.getElementById('calc-drawer');
+      const chev = document.getElementById('calc-chevron');
+      drawer.classList.toggle('hidden');
+      chev.textContent = drawer.classList.contains('hidden') ? '▼' : '▲';
+    }
+
+    function recalcQuantities(applyToTrolley) {
+      const w = parseFloat(document.getElementById('inp-width').value) || 0;
+      const l = parseFloat(document.getElementById('inp-length').value) || 0;
+      const overseedArea = parseFloat(document.getElementById('inp-overseed').value) || 0;
+
+      const bareArea = Math.max(0, w * l);
+      // 4mm depth of top dressing = 4 litres per m² -> 20L bag covers 5 m²
+      const bagsNeeded = Math.max(1, Math.ceil((bareArea * 4) / 20));
+      // 50g/m² on bare patch + 25g/m² on thin edges -> 1.68kg box = 1680g
+      const gramsNeeded = (bareArea * 50) + (overseedArea * 25);
+      const boxesNeeded = Math.max(1, Math.ceil(gramsNeeded / 1680));
+
+      document.getElementById('calc-summary-subtitle').textContent =
+        `Bare patch: ${w.toFixed(1)}m × ${l.toFixed(1)}m (${bareArea.toFixed(1)} m²) • Overseed: ${overseedArea} m²`;
+      document.getElementById('calc-recommendation').textContent =
+        `Recommended: ${bagsNeeded}× 20L Soil Bag${bagsNeeded > 1 ? 's' : ''} & ${boxesNeeded}× 1.68kg Seed Box${boxesNeeded > 1 ? 'es' : ''}`;
+
+      if (bagsNeeded % 3 === 0) {
+        document.getElementById('calc-promo-note').textContent = `Nice! ${bagsNeeded} bags trigger Homebase's 3-for-£10 multi-buy (£${((bagsNeeded / 3) * 10).toFixed(2)}).`;
+      } else if (bagsNeeded === 2) {
+        document.getElementById('calc-promo-note').textContent = `Tip: 2 bags cost £7.98, or grab a 3rd bag for £10.00 total (3-for-£10 deal).`;
+      } else {
+        document.getElementById('calc-promo-note').textContent = `Total seed needed: ~${Math.round(gramsNeeded)}g (1 box covers up to 56m² overseeding).`;
+      }
+
+      if (applyToTrolley) {
+        itemQuantities['soil'] = bagsNeeded;
+        itemQuantities['seed'] = boxesNeeded;
+        localStorage.setItem('lawn_quantities_v1', JSON.stringify(itemQuantities));
+        renderItems();
+      }
+    }
+
+    function changeQty(id, delta) {
+      const items = getAllItems();
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      const nextQty = Math.max(1, Math.min(20, item.qty + delta));
+      itemQuantities[id] = nextQty;
+      localStorage.setItem('lawn_quantities_v1', JSON.stringify(itemQuantities));
+      renderItems();
+    }
+
+    // --- LIVE PRICE SYNC ---
     async function fetchLivePrices(force = false) {
       const dot = document.getElementById('sync-dot');
       const status = document.getElementById('sync-status');
@@ -219,42 +431,26 @@
       const btn = document.getElementById('refresh-btn');
 
       dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0 animate-pulse';
-      status.textContent = 'Checking live prices on The Range & Homebase...';
+      status.textContent = 'Checking live prices across The Range, Homebase, Screwfix & B&Q...';
       btn.disabled = true;
 
       try {
         const res = await fetch('/.netlify/functions/prices' + (force ? '?t=' + Date.now() : ''));
         if (!res.ok) throw new Error('Function HTTP ' + res.status);
         const data = await res.json();
+        liveFeedData = data.prices || {};
 
-        let liveCount = 0;
-        shoppingItems = shoppingItems.map(item => {
-          const live = data.prices && data.prices[item.id];
-          if (live && typeof live.price === 'number') {
-            liveCount++;
-            return {
-              ...item,
-              livePrice: live.price,
-              liveSource: live.source || 'Live Store Feed'
-            };
-          }
-          return item;
-        });
-
+        const liveCount = Object.keys(liveFeedData).length;
         const checkedAt = data.updatedAt ? new Date(data.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'just now';
-        if (liveCount > 0) {
-          dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
-          status.textContent = `Live prices synced (${liveCount}/4 items verified)`;
-          timeEl.textContent = `Updated ${checkedAt} • Tap any price badge to override on the aisle`;
-        } else {
-          dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0';
-          status.textContent = 'Showing verified UK store prices (retailer anti-bot active)';
-          timeEl.textContent = `Checked ${checkedAt} • Tap any price badge in-store to enter exact shelf price`;
-        }
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
+        status.textContent = liveCount > 0
+          ? `Live prices synced (${liveCount}/4 items verified)`
+          : 'Showing verified UK store prices (anti-bot active)';
+        timeEl.textContent = `Updated ${checkedAt} • Multi-retailer comparison active`;
       } catch (err) {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0';
         status.textContent = 'Showing verified UK store prices';
-        timeEl.textContent = 'Tap any price badge in-store to enter exact shelf price';
+        timeEl.textContent = 'Tap any price badge in-store to override shelf price';
       } finally {
         btn.disabled = false;
         renderItems();
@@ -262,15 +458,15 @@
     }
 
     function editShelfPrice(id) {
-      const item = shoppingItems.find(i => i.id === id);
+      const item = getAllItems().find(i => i.id === id);
       if (!item) return;
       const current = customPrices[id] ?? item.livePrice ?? item.fallbackPrice;
-      const input = prompt(`Enter actual shelf price (£) for ${item.title} (per unit):`, current.toFixed(2));
+      const input = prompt(`Enter actual shelf price (£) per unit for ${item.title}:`, current.toFixed(2));
       if (input === null) return;
       const parsed = parseFloat(input.replace(/[^0-9.]/g, ''));
       if (!isNaN(parsed) && parsed > 0) {
         customPrices[id] = parsed;
-        localStorage.setItem('lawn_custom_prices_v3', JSON.stringify(customPrices));
+        localStorage.setItem('lawn_custom_prices_v4', JSON.stringify(customPrices));
         renderItems();
       }
     }
@@ -285,38 +481,80 @@
       return { value: item.fallbackPrice, badge: item.liveSource || 'Store Price', badgeClass: 'bg-slate-200 text-slate-700' };
     }
 
+    function calculateLineTotal(item, unitPrice) {
+      // Homebase 3 for £10 Top Soil multi-buy promo logic
+      if (item.id === 'soil' && typeof customPrices['soil'] !== 'number' && Math.abs(unitPrice - 3.99) < 0.05 && item.qty >= 3) {
+        const bundles = Math.floor(item.qty / 3);
+        const remainder = item.qty % 3;
+        return {
+          total: (bundles * 10.00) + (remainder * unitPrice),
+          promoApplied: true
+        };
+      }
+      return {
+        total: unitPrice * item.qty,
+        promoApplied: false
+      };
+    }
+
     function renderItems() {
       const container = document.getElementById('items-container');
-      let totalExact = 0;
+      const items = getAllItems();
+      let grandTotal = 0;
+      let anyPromoApplied = false;
 
-      container.innerHTML = shoppingItems.map(item => {
+      container.innerHTML = items.map(item => {
         const isChecked = !!checkedState[item.id];
         const priceInfo = getEffectiveUnitPrice(item);
-        const lineTotal = priceInfo.value * item.qty;
-        totalExact += lineTotal;
+        const lineCalc = calculateLineTotal(item, priceInfo.value);
+        grandTotal += lineCalc.total;
+        if (lineCalc.promoApplied) anyPromoApplied = true;
 
-        const displayPrice = `£${priceInfo.value.toFixed(2)}${item.qty > 1 ? ` ea (£${lineTotal.toFixed(2)})` : ''}`;
+        const displayPrice = `£${priceInfo.value.toFixed(2)}${item.qty > 1 ? ` ea (£${lineCalc.total.toFixed(2)})` : ''}`;
+
+        // Alternative retailer comparison pill
+        let altBadgeHtml = '';
+        if (item.altRetailer) {
+          const altPrice = item.altLivePrice ?? item.altRetailer.price;
+          const diff = priceInfo.value - altPrice;
+          const cheaperTag = diff > 0.05
+            ? `<span class="text-emerald-700 font-bold">Save £${diff.toFixed(2)} at ${item.altRetailer.name} (£${altPrice.toFixed(2)})</span>`
+            : `<span class="text-slate-500">Alt: ${item.altRetailer.name} (£${altPrice.toFixed(2)})</span>`;
+          altBadgeHtml = `
+            <div class="pt-1 flex items-center justify-between text-[11px] border-t border-slate-200/60 mt-1.5">
+              ${cheaperTag}
+              <a href="${item.altRetailer.url}" target="_blank" rel="noopener noreferrer" class="font-semibold text-sky-700 hover:underline shrink-0">
+                Check stock ↗
+              </a>
+            </div>
+          `;
+        }
+
+        const thumbHtml = item.img
+          ? `<img src="${item.img}" alt="${item.title}" class="max-h-full max-w-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+             <div class="hidden items-center justify-center w-full h-full">${item.fallbackSvg || '🌱'}</div>
+             <span class="absolute bottom-1 right-1 bg-slate-900/70 text-white text-[9px] px-1.5 py-0.5 rounded font-medium">Zoom</span>`
+          : `<div class="text-3xl">🌱</div>`;
 
         return `
           <div class="bg-white rounded-2xl shadow-sm border ${isChecked ? 'border-emerald-300 checked-card' : 'border-slate-200'} overflow-hidden transition-all">
             <div class="p-3.5 flex gap-3.5 items-start">
               <!-- Thumbnail -->
-              <div onclick="openLightbox('${item.id}')" class="w-24 h-24 shrink-0 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-center p-1.5 cursor-pointer relative group overflow-hidden">
-                <img
-                  src="${item.img}"
-                  alt="${item.title}"
-                  class="max-h-full max-w-full object-contain"
-                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                />
-                <div class="hidden items-center justify-center w-full h-full">${item.fallbackSvg}</div>
-                <span class="absolute bottom-1 right-1 bg-slate-900/70 text-white text-[9px] px-1.5 py-0.5 rounded font-medium">Zoom</span>
+              <div onclick="${item.img ? `openLightbox('${item.id}', 'shop')` : ''}" class="w-24 h-24 shrink-0 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-center p-1.5 ${item.img ? 'cursor-pointer' : ''} relative overflow-hidden">
+                ${thumbHtml}
               </div>
 
               <!-- Details -->
               <div class="flex-1 min-w-0">
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${item.qtyLabel}</span>
+                    <!-- Quantity Stepper -->
+                    <div class="inline-flex items-center bg-emerald-100 text-emerald-900 rounded-full text-[11px] font-bold overflow-hidden">
+                      <button onclick="changeQty('${item.id}', -1)" class="px-2 py-0.5 hover:bg-emerald-200">−</button>
+                      <span class="px-1.5">${item.qty}×</span>
+                      <button onclick="changeQty('${item.id}', 1)" class="px-2 py-0.5 hover:bg-emerald-200">+</button>
+                    </div>
+
                     <button onclick="editShelfPrice('${item.id}')" title="Tap to edit price in-store" class="inline-flex items-center gap-1 text-xs font-bold text-slate-900 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded-full transition">
                       <span>${displayPrice}</span>
                       <span class="text-[9px] font-semibold px-1.5 py-0.2 rounded ${priceInfo.badgeClass}">${priceInfo.badge}</span>
@@ -333,68 +571,234 @@
 
                 <h2 onclick="toggleItem('${item.id}')" class="item-title text-sm font-bold text-slate-900 mt-1.5 leading-snug cursor-pointer">${item.title}</h2>
                 <div class="text-[11px] font-medium text-emerald-700 mt-0.5">📍 ${item.aisle}</div>
+                ${lineCalc.promoApplied ? `<div class="text-[10px] font-bold text-amber-700 mt-0.5">🏷️ 3-for-£10 multi-buy applied!</div>` : ''}
               </div>
             </div>
 
             <!-- Shelf Cues Footer -->
             <div class="px-3.5 pb-3.5 pt-2 border-t border-slate-100 text-xs space-y-1 bg-slate-50/50">
-              <p class="text-slate-700"><strong class="text-emerald-800">Look for:</strong> ${item.lookFor}</p>
-              <p class="text-slate-500"><strong class="text-rose-700">Skip:</strong> ${item.avoid}</p>
+              ${item.lookFor ? `<p class="text-slate-700"><strong class="text-emerald-800">Look for:</strong> ${item.lookFor}</p>` : ''}
+              ${item.avoid ? `<p class="text-slate-500"><strong class="text-rose-700">Skip:</strong> ${item.avoid}</p>` : ''}
               <div class="pt-1 flex items-center justify-between">
-                <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:underline">
-                  View store listing ↗
-                </a>
-                <button onclick="editShelfPrice('${item.id}')" class="text-[11px] text-slate-400 hover:text-slate-600">Edit shelf price</button>
+                ${item.url ? `<a href="${item.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:underline">Primary store listing ↗</a>` : '<span>Custom item</span>'}
+                <div class="flex items-center gap-3">
+                  <button onclick="editShelfPrice('${item.id}')" class="text-[11px] text-slate-400 hover:text-slate-600">Edit price</button>
+                  ${item.isCustom ? `<button onclick="deleteCustomItem('${item.id}')" class="text-[11px] text-rose-500 hover:underline">Remove</button>` : ''}
+                </div>
               </div>
+              ${altBadgeHtml}
             </div>
           </div>
         `;
       }).join('');
 
-      const formattedTotal = `£${totalExact.toFixed(2)}`;
+      const formattedTotal = `£${grandTotal.toFixed(2)}`;
       document.getElementById('header-total').textContent = formattedTotal;
       document.getElementById('footer-total').textContent = formattedTotal;
+      const promoBadge = document.getElementById('promo-applied-badge');
+      if (anyPromoApplied) promoBadge.classList.remove('hidden');
+      else promoBadge.classList.add('hidden');
+
       updateProgress();
+    }
+
+    // --- CUSTOM ITEMS ---
+    function openAddItemModal() {
+      const m = document.getElementById('add-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeAddItemModal() {
+      const m = document.getElementById('add-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function saveCustomItem() {
+      const title = document.getElementById('new-item-title').value.trim();
+      const price = parseFloat(document.getElementById('new-item-price').value);
+      const qty = parseInt(document.getElementById('new-item-qty').value, 10) || 1;
+      const aisle = document.getElementById('new-item-aisle').value.trim() || 'Garden Centre Aisle';
+
+      if (!title || isNaN(price) || price <= 0) {
+        alert('Please enter an item name and valid price.');
+        return;
+      }
+
+      const newId = 'custom_' + Date.now();
+      customItemsList.push({
+        id: newId,
+        title,
+        qty,
+        fallbackPrice: price,
+        liveSource: 'Custom',
+        aisle
+      });
+      localStorage.setItem('lawn_custom_items_v1', JSON.stringify(customItemsList));
+
+      document.getElementById('new-item-title').value = '';
+      document.getElementById('new-item-price').value = '';
+      document.getElementById('new-item-qty').value = '1';
+      document.getElementById('new-item-aisle').value = '';
+      closeAddItemModal();
+      renderItems();
+    }
+
+    function deleteCustomItem(id) {
+      customItemsList = customItemsList.filter(i => i.id !== id);
+      delete checkedState[id];
+      localStorage.setItem('lawn_custom_items_v1', JSON.stringify(customItemsList));
+      localStorage.setItem('lawn_trolley_v6', JSON.stringify(checkedState));
+      renderItems();
+    }
+
+    // --- TAB 2: WEATHER, MILESTONES & VISUAL STEPS ---
+    async function fetchRuislipWeather() {
+      const sub = document.getElementById('weather-subtitle');
+      const badge = document.getElementById('sow-badge');
+      const grid = document.getElementById('weather-grid');
+
+      try {
+        // Open-Meteo API for Ruislip HA4 (51.5732, -0.4234)
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=51.5732&longitude=-0.4234&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&hourly=soil_temperature_0cm&timezone=Europe%2FLondon&forecast_days=3';
+        const res = await fetch(url);
+        const data = await res.json();
+
+        const soilNow = data.hourly?.soil_temperature_0cm?.[12] ?? data.daily.temperature_2m_min[0];
+        const maxToday = data.daily.temperature_2m_max[0];
+        const rain3Day = (data.daily.precipitation_sum || []).reduce((a, b) => a + b, 0);
+
+        const readyToSow = soilNow >= 8.5;
+        badge.textContent = readyToSow ? 'Ready to Sow (8°C+)' : 'Too Cold — Wait for Spring';
+        badge.className = readyToSow
+          ? 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800'
+          : 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+
+        sub.textContent = readyToSow
+          ? 'Soil warmth is ideal for fast perennial ryegrass germination.'
+          : 'Ryegrass needs 8–10°C soil temp. Store seed dry until late March.';
+
+        grid.innerHTML = `
+          <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
+            <span class="text-[10px] text-slate-400 block">Surface Soil</span>
+            <strong class="text-sm text-slate-800">${soilNow.toFixed(1)}°C</strong>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
+            <span class="text-[10px] text-slate-400 block">Today High</span>
+            <strong class="text-sm text-slate-800">${maxToday.toFixed(1)}°C</strong>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
+            <span class="text-[10px] text-slate-400 block">3-Day Rain</span>
+            <strong class="text-sm text-slate-800">${rain3Day.toFixed(1)} mm</strong>
+          </div>
+        `;
+      } catch (_) {
+        sub.textContent = 'Target late March / April when soil reaches 8–10°C.';
+        badge.textContent = 'Spring Target';
+      }
+    }
+
+    function initSowScheduler() {
+      const savedDate = localStorage.getItem('lawn_sow_date_v1') || '2027-03-28';
+      document.getElementById('sow-date-input').value = savedDate;
+      updateSowDate(savedDate);
+    }
+
+    function updateSowDate(dateStr) {
+      if (!dateStr) return;
+      localStorage.setItem('lawn_sow_date_v1', dateStr);
+      const base = new Date(dateStr + 'T12:00:00');
+      const addDays = (d) => {
+        const dt = new Date(base);
+        dt.setDate(dt.getDate() + d);
+        return dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+      };
+
+      document.getElementById('milestones-grid').innerHTML = `
+        <div class="bg-emerald-950/70 rounded-xl p-2.5 border border-emerald-800">
+          <span class="text-[10px] text-emerald-300 block">1. Shoots Emerge</span>
+          <strong class="text-sm text-white">${addDays(7)} – ${addDays(14)}</strong>
+          <span class="text-[10px] text-emerald-200/80 block">Mist daily</span>
+        </div>
+        <div class="bg-emerald-950/70 rounded-xl p-2.5 border border-emerald-800">
+          <span class="text-[10px] text-emerald-300 block">2. First High Mow</span>
+          <strong class="text-sm text-white">~${addDays(21)}</strong>
+          <span class="text-[10px] text-emerald-200/80 block">At 7–8 cm height</span>
+        </div>
+        <div class="bg-emerald-950/70 rounded-xl p-2.5 border border-emerald-800">
+          <span class="text-[10px] text-emerald-300 block">3. Football Ready</span>
+          <strong class="text-sm text-white">~${addDays(35)}</strong>
+          <span class="text-[10px] text-emerald-200/80 block">Roots knitted</span>
+        </div>
+      `;
+    }
+
+    function toggleStep(id) {
+      stepCheckedState[id] = !stepCheckedState[id];
+      localStorage.setItem('lawn_steps_v1', JSON.stringify(stepCheckedState));
+      renderSteps();
     }
 
     function renderSteps() {
       const container = document.getElementById('steps-container');
-      container.innerHTML = repairSteps.map(step => `
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex gap-3.5">
-          <div class="w-8 h-8 rounded-full bg-emerald-800 text-white font-bold text-sm flex items-center justify-center shrink-0">
-            ${step.num}
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h3 class="text-sm font-bold text-slate-900">${step.title}</h3>
-              <span class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">${step.time}</span>
+      container.innerHTML = repairSteps.map(step => {
+        const done = !!stepCheckedState[step.id];
+        return `
+          <div class="bg-white rounded-2xl shadow-sm border ${done ? 'border-emerald-300 opacity-75' : 'border-slate-200'} overflow-hidden transition-all">
+            <!-- Real-life Step Photo -->
+            <div onclick="openLightbox('${step.id}', 'step')" class="relative h-44 w-full bg-slate-100 cursor-pointer overflow-hidden group">
+              <img src="${step.img}" alt="${step.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent"></div>
+              <div class="absolute top-3 left-3 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-emerald-700 text-white font-bold text-xs flex items-center justify-center shadow">${step.num}</span>
+                <span class="text-[11px] font-semibold bg-black/60 text-white px-2.5 py-0.5 rounded-full backdrop-blur-xs">${step.time}</span>
+              </div>
+              <span class="absolute bottom-2.5 right-3 bg-black/65 text-white text-[10px] px-2 py-0.5 rounded font-medium">Tap to enlarge</span>
+              <p class="absolute bottom-2.5 left-3 right-24 text-[11px] text-white/95 font-medium truncate">${step.caption}</p>
             </div>
-            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${step.desc}</p>
+
+            <!-- Step Instructions & Checkbox -->
+            <div class="p-3.5 flex items-start justify-between gap-3">
+              <div>
+                <h3 onclick="toggleStep('${step.id}')" class="text-sm font-bold text-slate-900 cursor-pointer ${done ? 'line-through text-slate-500' : ''}">${step.title}</h3>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">${step.desc}</p>
+              </div>
+              <button
+                onclick="toggleStep('${step.id}')"
+                aria-label="Mark step ${step.num} complete"
+                class="w-7 h-7 rounded-lg border-2 flex items-center justify-center shrink-0 mt-0.5 transition ${done ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-white text-transparent hover:border-emerald-500'}"
+              >
+                ✓
+              </button>
+            </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function toggleItem(id) {
       checkedState[id] = !checkedState[id];
-      localStorage.setItem('lawn_trolley_v5', JSON.stringify(checkedState));
+      localStorage.setItem('lawn_trolley_v6', JSON.stringify(checkedState));
       renderItems();
     }
 
     function resetChecklist() {
       checkedState = {};
       customPrices = {};
-      localStorage.removeItem('lawn_trolley_v5');
-      localStorage.removeItem('lawn_custom_prices_v3');
-      shoppingItems = JSON.parse(JSON.stringify(defaultItems));
+      itemQuantities = {};
+      localStorage.removeItem('lawn_trolley_v6');
+      localStorage.removeItem('lawn_custom_prices_v4');
+      localStorage.removeItem('lawn_quantities_v1');
       fetchLivePrices(true);
     }
 
     function updateProgress() {
-      const total = shoppingItems.length;
-      const done = shoppingItems.filter(i => checkedState[i.id]).length;
+      const items = getAllItems();
+      const total = items.length;
+      const done = items.filter(i => checkedState[i.id]).length;
       document.getElementById('progress-text').textContent = `${done} / ${total}`;
-      document.getElementById('progress-bar').style.width = `${(done / total) * 100}%`;
+      document.getElementById('progress-bar').style.width = `${total ? (done / total) * 100 : 0}%`;
     }
 
     function switchTab(tab) {
@@ -416,14 +820,24 @@
       }
     }
 
-    function openLightbox(id) {
-      const item = shoppingItems.find(i => i.id === id);
-      if (!item) return;
-      document.getElementById('lightbox-img').src = item.img;
-      document.getElementById('lightbox-img').alt = item.title;
-      document.getElementById('lightbox-aisle').textContent = item.aisle;
-      document.getElementById('lightbox-title').textContent = item.title;
-      document.getElementById('lightbox-cue').textContent = item.lookFor;
+    function openLightbox(id, type) {
+      if (type === 'step') {
+        const step = repairSteps.find(s => s.id === id);
+        if (!step) return;
+        document.getElementById('lightbox-img').src = step.img;
+        document.getElementById('lightbox-img').alt = step.title;
+        document.getElementById('lightbox-aisle').textContent = `Step ${step.num} • ${step.time}`;
+        document.getElementById('lightbox-title').textContent = step.title;
+        document.getElementById('lightbox-cue').textContent = step.desc;
+      } else {
+        const item = getAllItems().find(i => i.id === id);
+        if (!item || !item.img) return;
+        document.getElementById('lightbox-img').src = item.img;
+        document.getElementById('lightbox-img').alt = item.title;
+        document.getElementById('lightbox-aisle').textContent = item.aisle;
+        document.getElementById('lightbox-title').textContent = item.title;
+        document.getElementById('lightbox-cue').textContent = item.lookFor || '';
+      }
       const lb = document.getElementById('lightbox');
       lb.classList.remove('hidden');
       lb.classList.add('flex');
@@ -435,9 +849,17 @@
       lb.classList.remove('flex');
     }
 
+    // Register Offline PWA Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    recalcQuantities(false);
     renderItems();
     renderSteps();
+    initSowScheduler();
     fetchLivePrices(false);
+    fetchRuislipWeather();
   </script>
 </body>
 </html>
