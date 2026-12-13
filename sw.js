@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lawn-save-editorial-v6';
+const CACHE_NAME = 'lawn-save-responsive-v7';
 const ASSETS = ['/', '/index.html', '/manifest.json'];
 
 self.addEventListener('install', event => {
