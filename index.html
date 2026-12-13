@@ -53,7 +53,7 @@
           1. Store Checklist (<span id="header-total">£61.95</span>)
         </button>
         <button id="tab-guide" onclick="switchTab('guide')" class="py-1.5 px-3 rounded-lg text-xs font-semibold bg-emerald-800/70 text-emerald-100 hover:bg-emerald-800 transition">
-          2. Spring Repair & Weather
+          2. Spring Repair &amp; Calendar
         </button>
       </div>
     </div>
@@ -64,6 +64,14 @@
 
     <!-- TAB 1: SHOPPING LIST -->
     <div id="view-shop" class="space-y-4">
+
+      <!-- Winter Storage & Sowing Window Banner -->
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 flex items-start gap-2.5 shadow-xs">
+        <span class="text-base leading-none mt-0.5">🗓️</span>
+        <div>
+          <strong>When to Sow: Late March – April</strong> (once UK soil warms to <strong>8–10°C+</strong>). Buy your tools and supplies today, then store the seed and topsoil dry in the shed/garage until spring.
+        </div>
+      </div>
 
       <!-- Live Sync & Multi-Retailer Bar -->
       <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2 shadow-sm">
@@ -140,8 +148,44 @@
       </div>
     </div>
 
-    <!-- TAB 2: SPRING REPAIR STEPS & WEATHER -->
+    <!-- TAB 2: SPRING REPAIR STEPS & SEASONAL CALENDAR -->
     <div id="view-guide" class="hidden space-y-4">
+
+      <!-- UK Sowing Calendar Window Card -->
+      <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">UK Lawn Sowing Calendar</span>
+            <h2 class="text-sm font-bold text-slate-900">Best Window: Late March – April</h2>
+          </div>
+          <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">8–10°C+ Soil</span>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 text-[11px] text-center">
+          <div class="rounded-xl p-2 bg-slate-100 border border-slate-200 text-slate-600">
+            <strong class="block text-slate-800">Dec – Feb</strong>
+            <span class="text-[10px] block mt-0.5">❄️ Too Cold</span>
+            <span class="text-[9px] text-slate-400">Store seed dry</span>
+          </div>
+          <div class="rounded-xl p-2 bg-emerald-100 border-2 border-emerald-500 text-emerald-950 shadow-xs">
+            <strong class="block text-emerald-900">Late Mar – Apr</strong>
+            <span class="text-[10px] font-bold block mt-0.5">🌱 Prime Window</span>
+            <span class="text-[9px] text-emerald-800">Warm + moist</span>
+          </div>
+          <div class="rounded-xl p-2 bg-amber-50 border border-amber-200 text-amber-900">
+            <strong class="block">May – Aug</strong>
+            <span class="text-[10px] block mt-0.5">☀️ Dry / Heat</span>
+            <span class="text-[9px] text-amber-700">Heavy watering</span>
+          </div>
+          <div class="rounded-xl p-2 bg-teal-50 border border-teal-200 text-teal-900">
+            <strong class="block">Sep – Oct</strong>
+            <span class="text-[10px] block mt-0.5">🍂 2nd Window</span>
+            <span class="text-[9px] text-teal-700">Autumn overseeding</span>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-600 leading-relaxed">
+          Perennial ryegrass needs soil temperatures consistently at <strong>8–10°C or above</strong> to germinate within 7–14 days. Sowing in winter risks seed rotting or being eaten by birds before it sprouts.
+        </p>
+      </div>
 
       <!-- Live HA4 Soil & Weather Card -->
       <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
@@ -149,7 +193,7 @@
           <div class="flex items-center gap-2">
             <span class="text-base">🌡️</span>
             <div>
-              <h2 class="text-xs font-bold text-slate-900">Ruislip (HA4) Sowing Readiness</h2>
+              <h2 class="text-xs font-bold text-slate-900">Live Ruislip (HA4) Soil Check</h2>
               <span id="weather-subtitle" class="text-[11px] text-slate-500">Checking live 7-day soil &amp; air temperatures...</span>
             </div>
           </div>
@@ -333,10 +377,10 @@
         id: 'step4',
         num: 4,
         time: '10 mins',
-        title: 'Sow Seed & Press Firmly',
+        title: 'Sow Seed & Press Firmly (Late March – April)',
         img: 'https://www.epicgardening.com/wp-content/uploads/2025/08/grass-seed-bare-spots.jpg',
-        caption: 'Scattering coated perennial ryegrass seed evenly across prepared bare soil',
-        desc: 'Scatter Fast Grass seed at ~50g/m² across the bare area (and half rate on thin edges). Lightly rake seeds into the top 3–5 mm of soil, then walk over the patch to firm seed-to-soil contact.'
+        caption: 'Scattering coated perennial ryegrass seed evenly once soil hits 8–10°C+',
+        desc: 'Wait until late March or April when soil reaches 8–10°C+. Scatter Fast Grass seed at ~50g/m² across the bare area (and half rate on thin edges). Lightly rake seeds into the top 3–5 mm of soil, then walk over the patch to firm seed-to-soil contact.'
       },
       {
         id: 'step5',
@@ -386,9 +430,7 @@
       const overseedArea = parseFloat(document.getElementById('inp-overseed').value) || 0;
 
       const bareArea = Math.max(0, w * l);
-      // 4mm depth of top dressing = 4 litres per m² -> 20L bag covers 5 m²
       const bagsNeeded = Math.max(1, Math.ceil((bareArea * 4) / 20));
-      // 50g/m² on bare patch + 25g/m² on thin edges -> 1.68kg box = 1680g
       const gramsNeeded = (bareArea * 50) + (overseedArea * 25);
       const boxesNeeded = Math.max(1, Math.ceil(gramsNeeded / 1680));
 
@@ -482,7 +524,6 @@
     }
 
     function calculateLineTotal(item, unitPrice) {
-      // Homebase 3 for £10 Top Soil multi-buy promo logic
       if (item.id === 'soil' && typeof customPrices['soil'] !== 'number' && Math.abs(unitPrice - 3.99) < 0.05 && item.qty >= 3) {
         const bundles = Math.floor(item.qty / 3);
         const remainder = item.qty % 3;
@@ -512,7 +553,6 @@
 
         const displayPrice = `£${priceInfo.value.toFixed(2)}${item.qty > 1 ? ` ea (£${lineCalc.total.toFixed(2)})` : ''}`;
 
-        // Alternative retailer comparison pill
         let altBadgeHtml = '';
         if (item.altRetailer) {
           const altPrice = item.altLivePrice ?? item.altRetailer.price;
@@ -548,7 +588,6 @@
               <div class="flex-1 min-w-0">
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex flex-wrap items-center gap-1.5">
-                    <!-- Quantity Stepper -->
                     <div class="inline-flex items-center bg-emerald-100 text-emerald-900 rounded-full text-[11px] font-bold overflow-hidden">
                       <button onclick="changeQty('${item.id}', -1)" class="px-2 py-0.5 hover:bg-emerald-200">−</button>
                       <span class="px-1.5">${item.qty}×</span>
@@ -660,7 +699,6 @@
       const grid = document.getElementById('weather-grid');
 
       try {
-        // Open-Meteo API for Ruislip HA4 (51.5732, -0.4234)
         const url = 'https://api.open-meteo.com/v1/forecast?latitude=51.5732&longitude=-0.4234&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&hourly=soil_temperature_0cm&timezone=Europe%2FLondon&forecast_days=3';
         const res = await fetch(url);
         const data = await res.json();
@@ -670,14 +708,14 @@
         const rain3Day = (data.daily.precipitation_sum || []).reduce((a, b) => a + b, 0);
 
         const readyToSow = soilNow >= 8.5;
-        badge.textContent = readyToSow ? 'Ready to Sow (8°C+)' : 'Too Cold — Wait for Spring';
+        badge.textContent = readyToSow ? 'Ready to Sow (8°C+)' : 'Wait Until Late March';
         badge.className = readyToSow
           ? 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800'
           : 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
 
         sub.textContent = readyToSow
           ? 'Soil warmth is ideal for fast perennial ryegrass germination.'
-          : 'Ryegrass needs 8–10°C soil temp. Store seed dry until late March.';
+          : 'Too cold right now — keep seed dry and sow in late March / April.';
 
         grid.innerHTML = `
           <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
@@ -695,7 +733,7 @@
         `;
       } catch (_) {
         sub.textContent = 'Target late March / April when soil reaches 8–10°C.';
-        badge.textContent = 'Spring Target';
+        badge.textContent = 'Late March Target';
       }
     }
 
@@ -746,7 +784,6 @@
         const done = !!stepCheckedState[step.id];
         return `
           <div class="bg-white rounded-2xl shadow-sm border ${done ? 'border-emerald-300 opacity-75' : 'border-slate-200'} overflow-hidden transition-all">
-            <!-- Real-life Step Photo -->
             <div onclick="openLightbox('${step.id}', 'step')" class="relative h-44 w-full bg-slate-100 cursor-pointer overflow-hidden group">
               <img src="${step.img}" alt="${step.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
               <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent"></div>
@@ -758,7 +795,6 @@
               <p class="absolute bottom-2.5 left-3 right-24 text-[11px] text-white/95 font-medium truncate">${step.caption}</p>
             </div>
 
-            <!-- Step Instructions & Checkbox -->
             <div class="p-3.5 flex items-start justify-between gap-3">
               <div>
                 <h3 onclick="toggleStep('${step.id}')" class="text-sm font-bold text-slate-900 cursor-pointer ${done ? 'line-through text-slate-500' : ''}">${step.title}</h3>
@@ -849,7 +885,6 @@
       lb.classList.remove('flex');
     }
 
-    // Register Offline PWA Service Worker
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
